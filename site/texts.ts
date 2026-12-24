@@ -211,7 +211,6 @@ export const german: Record<string, string> = {
   st11: "Manifest und Schreibschutz für die Engine",
   st12: "Ein fertiges ISO zum Herunterladen",
   works: "Funktioniert",
-  simulated: "In der Demo simuliert",
   planned: "Geplant",
   released: "Verfügbar, frühe Vorschau",
   nextTitle: "Was als Nächstes kommt",
