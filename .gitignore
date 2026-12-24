@@ -1,0 +1,19 @@
+# Rust und Frontend (Lockfiles werden bewusst eingecheckt)
+target/
+node_modules/
+/dist/
+/src-tauri/gen/
+
+# ISO- und Test-Artefakte
+/iso/work/
+/iso/out/
+*.iso
+*.img
+*.qcow2
+
+# Editor / OS
+.claude/
+.idea/
+.vscode/
+*.swp
+.DS_Store

@@ -1,0 +1,39 @@
+[Unit]
+Description=DiskReap
+Wants=dbus.socket systemd-logind.service
+After=dbus.socket systemd-logind.service systemd-user-sessions.service
+Conflicts=getty@tty1.service
+# Nach Absturz unbegrenzt neu starten, nach regulärem Beenden ausschalten.
+StartLimitIntervalSec=0
+SuccessAction=poweroff
+
+[Service]
+# Ohne Grafikchip per CPU zeichnen: Mit GL käme ein Bild auf den Schirm, bevor es
+# fertig ist. Vorher warten, bis udev die Grafikkarte gefunden hat.
+ExecStartPre=-/usr/bin/udevadm settle --timeout=15
+ExecStartPre=/bin/sh -c '(ls /dev/dri/renderD* >/dev/null 2>&1 || echo WLR_RENDERER=pixman) >/run/diskreap/env'
+RuntimeDirectory=diskreap
+EnvironmentFile=-/run/diskreap/env
+ExecStart=/usr/bin/cage -- /usr/local/bin/diskreap
+Restart=on-failure
+RestartSec=1
+# Rechner ohne unterstützte Grafikkarte: per CPU rendern statt abbrechen.
+Environment=WLR_RENDERER_ALLOW_SOFTWARE=1
+# Deutsche Oberfläche und Tastatur; die Sprache lässt sich in der App umschalten.
+Environment=LANG=de_DE.UTF-8
+Environment=XKB_DEFAULT_LAYOUT=de
+# cage braucht eine logind-Sitzung für den Zugriff auf Grafik und Eingabe.
+User=root
+PAMName=login
+UtmpIdentifier=tty1
+UtmpMode=user
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+
+[Install]
+WantedBy=multi-user.target

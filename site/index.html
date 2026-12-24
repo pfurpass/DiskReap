@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="description" content="DiskReap: bare-metal backup and restore for Linux, from a USB stick. An early preview: try the interface in your browser and read how it works and what has been tested." />
+    <meta property="og:title" content="DiskReap" />
+    <meta property="og:description" content="Bare-metal backup and restore for Linux, from a USB stick. An early preview with the real interface as a browser demo." />
+    <title>DiskReap: bare-metal backup for Linux</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Früh setzen, damit das Layout beim Laden nicht springt.
+      document.documentElement.classList.add("js");
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        // Ohne Grafikbeschleunigung würde die 3D-Ansicht ruckeln, dann bleiben die Bilder.
+        const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+        let renderer = gl?.getParameter(gl.RENDERER) ?? "";
+        // Chrome und Safari nennen die Grafikkarte nur über die Erweiterung.
+        if (/webkit webgl/i.test(renderer)) {
+          const info = gl.getExtension("WEBGL_debug_renderer_info");
+          if (info) renderer = gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+        }
+        if (gl && !/swiftshader|llvmpipe|softpipe|basic render/i.test(renderer)) {
+          document.documentElement.classList.add("gl");
+          if (matchMedia("(min-height: 600px)").matches) document.documentElement.classList.add("scrolly");
+          gl.getExtension("WEBGL_lose_context")?.loseContext();
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-t="skip">Skip to content</a>
+    <header class="bar">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 4h6.5C16.7 4 20 7.1 20 12s-3.3 8-8.5 8H5z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+          <circle cx="11.5" cy="12" r="2" fill="currentColor" />
+        </svg>
+        DiskReap
+      </a>
+      <nav aria-label="Navigation" id="nav">
+        <button type="button" class="menu js-only" id="menu" aria-expanded="false" aria-controls="nav-links" data-label="menu" aria-label="Menu"><i></i></button>
+        <div class="nav-links" id="nav-links">
+          <a href="#try" data-t="navTry">Try it</a>
+          <a href="#tour" data-t="navTour">Tour</a>
+          <a href="#safety" data-t="navSafety">Safety</a>
+          <a href="#inside" data-t="navInside">How it works</a>
+          <a href="#status" data-t="navStatus">Status</a>
+          <a href="#build" data-t="navBuild">Build</a>
+          <a href="#faq" data-t="navFaq">FAQ</a>
+          <a data-repo hidden>GitHub</a>
+        </div>
+        <span class="lang js-only" role="group" aria-label="Language / Sprache">
+          <button type="button" data-lang="de" lang="de" aria-label="Deutsch">DE</button>
+          <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+        </span>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="story" id="top">
+        <div class="pin" id="pin">
+          <canvas id="scene" aria-hidden="true"></canvas>
+          <div class="wrap captions">
+            <div class="caption">
+              <div>
+                <h1 data-t="heroTitle">Bare-metal backup for Linux, from a USB stick.</h1>
+                <p class="lead" data-t="heroLead">DiskReap boots straight into a desktop app, saves a whole drive as one image and writes it back when you need it.</p>
+                <p class="actions">
+                  <a class="button primary" href="#try" data-t="ctaTry">Try it in your browser</a>
+                  <a class="button second" data-repo hidden data-t="ctaRepo">View on GitHub</a>
+                </p>
+                <p class="note" data-t="heroNote">Early preview: backup and restore have worked on one laptop so far. Keep a second backup of anything you need.</p>
+              </div>
+              <img class="poster" src="./assets/drive-0.webp" width="1100" height="720" alt="" />
+            </div>
+            <div class="caption">
+              <div>
+                <h2 data-t="s1">Only used space counts.</h2>
+                <p class="figure">1 TB <span>→</span> 426 GB</p>
+                <p class="lead" data-t="s1d">One cube is one gigabyte. This sample drive has room for 1,000 of them, but only 426 hold data. The rest doesn't need to be read.</p>
+              </div>
+              <img class="poster" src="./assets/drive-1.webp" width="1100" height="720" loading="lazy" alt="" />
+            </div>
+            <div class="caption">
+              <div>
+                <h2 data-t="s2">Packed into one image.</h2>
+                <p class="figure">426 GB <span>→</span> 231 GB</p>
+                <p class="lead" data-t="s2d">zstd squeezes the data, by almost half in this example. A SHA-&#8288;256 checksum tells you later whether the image is still intact.</p>
+              </div>
+              <img class="poster" src="./assets/drive-2.webp" width="1100" height="720" loading="lazy" alt="" />
+            </div>
+            <div class="caption">
+              <div>
+                <h2 data-t="s3">And back onto a drive.</h2>
+                <p class="figure">231 GB <span>→</span> 1 TB</p>
+                <p class="lead" data-t="s3d">Every partition returns to its place. The target can be a new drive, as long as it's big enough.</p>
+              </div>
+              <img class="poster" src="./assets/drive-3.webp" width="1100" height="720" loading="lazy" alt="" />
+            </div>
+          </div>
+          <div class="wrap rail">
+            <div class="stops" id="stops">
+              <button type="button" data-t="r0">Drive</button>
+              <button type="button" data-t="r1">Read</button>
+              <button type="button" data-t="r2">Image</button>
+              <button type="button" data-t="r3">Restore</button>
+            </div>
+            <ul class="legend">
+              <li style="--c: #e8cf3a">EFI</li>
+              <li style="--c: #4c8dff">Root</li>
+              <li style="--c: #9b7bff">Home</li>
+              <li style="--c: #2cc4d8">Windows</li>
+              <li style="--c: #5a5a63" data-t="free">Free</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <p class="wrap small" data-t="storyNote">The process, shown with the app’s sample data. Amounts are rounded to whole gigabytes, and the small EFI partition counts as one cube.</p>
+
+      <section id="what">
+        <div class="wrap">
+          <h2 data-t="whatTitle">Not just files. The whole drive.</h2>
+          <p class="lead" data-t="whatLead">A bare-metal backup saves everything a computer needs to start again: the partition table, the EFI partition with the boot loader, every operating system and all your data. DiskReap runs from a USB stick for this, so the drive you back up is at rest and can be read and rewritten as a whole.</p>
+          <ul class="cards">
+            <li class="card">
+              <div class="pict a" aria-hidden="true"><i></i><i></i></div>
+              <h3 data-t="use1">The drive dies</h3>
+              <p data-t="use1d">Put in a new drive, boot from the stick and write the image back. No reinstalling, no setting everything up again.</p>
+            </li>
+            <li class="card">
+              <div class="pict b" aria-hidden="true"><i></i><i></i></div>
+              <h3 data-t="use2">You move to a bigger drive</h3>
+              <p data-t="use2d">The target of a restore may be a different drive, as long as it is at least as big as the old one.</p>
+            </li>
+            <li class="card">
+              <div class="pict c" aria-hidden="true"><i></i><i></i></div>
+              <h3 data-t="use3">An update goes wrong</h3>
+              <p data-t="use3d">Take an image before a risky change. If the system no longer starts afterwards, you bring back the state from before.</p>
+            </li>
+          </ul>
+          <p class="small after" data-t="whatMore"><a href="#status">See what has been tested so far.</a></p>
+        </div>
+      </section>
+
+      <section class="try" id="try">
+        <div class="wrap">
+          <h2 data-t="tryTitle">Try it without a stick.</h2>
+          <p class="lead" data-t="tryLead">This is the real interface, running in your browser with sample data. Pick a drive, run a simulated backup, switch the language.</p>
+        </div>
+        <div class="monitor" id="monitor" data-state="off">
+          <div class="screen" id="screen">
+            <img data-shot="dashboard" src="./assets/dashboard-en.webp" width="1920" height="1230" loading="lazy" data-alt="altDashboard" alt="DiskReap dashboard with three drives and their partitions" />
+            <div class="power js-only">
+              <button type="button" class="button primary" id="boot" data-t="boot">Boot from the stick</button>
+              <p data-t="bootHint">Simulated boot, about 4 seconds</p>
+            </div>
+            <div class="bootmenu" id="bootmenu" hidden>
+              <button type="button" id="skip-boot">DiskReap (UEFI, copytoram)</button>
+              <p id="countdown" role="status"></p>
+            </div>
+          </div>
+        </div>
+        <div class="wrap under js-only">
+          <p class="small" data-t="tryNote">The boot menu entry comes from the ISO profile. You build the stick yourself; there is no finished download yet.</p>
+          <p class="links">
+            <button type="button" id="reboot" hidden data-t="reboot">Restart</button>
+            <a href="./demo/" target="_blank" rel="noopener" data-t="fullscreen">Open in its own tab</a>
+          </p>
+        </div>
+        <div class="phone">
+          <div class="wrap">
+            <a class="button primary" href="./demo/" target="_blank" rel="noopener" data-t="openDemo">Open the demo</a>
+            <p class="small" data-t="phoneNote">DiskReap is made for computer screens. On a phone you'll need to zoom in.</p>
+          </div>
+          <div class="strip" tabindex="0" role="group" data-label="phoneLabel" aria-label="Screenshots">
+            <img data-shot="dashboard" src="./assets/dashboard-en.webp" width="1920" height="1230" loading="lazy" data-alt="altDashboard" alt="DiskReap dashboard with three drives and their partitions" />
+            <img data-shot="progress" src="./assets/progress-en.webp" width="1920" height="1230" loading="lazy" data-alt="altProgress" alt="Simulated backup in progress with throughput and time left" />
+          </div>
+        </div>
+      </section>
+
+      <section id="tour">
+        <div class="wrap">
+          <h2 data-t="tourTitle">A tour of the app.</h2>
+          <p class="lead" data-t="tourLead">This is what the app looks like today. Real jobs only run on the live stick. On an installed system the drives are real but jobs are simulated, and in the browser demo both are made up.</p>
+          <div class="tabs" id="tour-tabs">
+            <div class="panels">
+              <article class="panel-step">
+                <h3><span data-t="t1">Dashboard</span> <span class="tag ok" data-t="works">Works</span></h3>
+                <div class="step-text">
+                  <p class="step-sub" data-t="t1s">Every drive at a glance</p>
+                  <ul class="facts">
+                    <li data-t="t1a">Model, type, device path and size of each drive. The types are NVMe SSD, SSD, hard drive and USB.</li>
+                    <li data-t="t1b">Partitions are drawn to scale. The bright part is used space, hatched means unpartitioned. Used space is only known for mounted file systems; other partitions get one even tone.</li>
+                    <li data-t="t1c"><b>Details</b> lists file system, device, UUID, mount point and usage of every partition.</li>
+                    <li data-t="t1d">The temperature comes from the kernel's sensors. Health needs SMART, which is planned. The green GOOD in the demo is part of the sample data.</li>
+                  </ul>
+                </div>
+                <figure class="shot"><img data-shot="tour-dashboard" src="./assets/tour-dashboard-en.webp" width="1920" height="1230" loading="lazy" data-alt="altTourDashboard" alt="DiskReap dashboard with the partition table of the first drive opened" /></figure>
+              </article>
+              <article class="panel-step">
+                <h3><span data-t="t2">Backup</span> <span class="tag sim" data-t="simulated">Simulated in the demo</span></h3>
+                <div class="step-text">
+                  <p class="step-sub" data-t="t2s">Three steps to an image</p>
+                  <ul class="facts">
+                    <li data-t="t2a">Choose the source, then a partition on another drive as the target. The boot stick can be neither, and a drive can’t be its own target. Drives connected at USB 2 speed are marked as slow.</li>
+                    <li data-t="t2b">Compression with zstd from level 1 (faster) to 19 (smaller). The wizard starts at 6.</li>
+                    <li data-t="t2c">A SHA-&#8288;256 check that reads the image again after writing. It is on by default.</li>
+                    <li data-t="t2d">Encryption with age is optional and asks twice for a passphrase of at least 8 characters. The wizard warns that there is no restore without it.</li>
+                    <li data-t="t2e">On the live stick these options go to the engine. In the simulation only the check shows up, as an extra step.</li>
+                  </ul>
+                </div>
+                <figure class="shot"><img data-shot="tour-options" src="./assets/tour-options-en.webp" width="1920" height="1230" loading="lazy" data-alt="altTourOptions" alt="Backup options: zstd level 6, SHA-256 check and encryption with a passphrase" /></figure>
+              </article>
+              <article class="panel-step">
+                <h3><span data-t="t3">Progress</span> <span class="tag sim" data-t="simulated">Simulated in the demo</span></h3>
+                <div class="step-text">
+                  <p class="step-sub" data-t="t3s">Follow the job</p>
+                  <ul class="facts">
+                    <li data-t="t3a">Percent, throughput, time left and the amount processed.</li>
+                    <li data-t="t3b">The bar has one section per partition in its colour, and one for the check at the end.</li>
+                    <li data-t="t3c">You can switch views while a job runs and cancel it at any time. Only one job runs at a time.</li>
+                    <li data-t="t3d">In the simulation long jobs are sped up so that they take about 40 seconds. The badge, here “Simulation 11×”, says by how much, and throughput and time left are made up. On the live stick they are measured.</li>
+                  </ul>
+                </div>
+                <figure class="shot"><img data-shot="progress" src="./assets/progress-en.webp" width="1920" height="1230" loading="lazy" data-alt="altProgress" alt="Simulated backup in progress with throughput and time left" /></figure>
+              </article>
+              <article class="panel-step">
+                <h3><span data-t="t4">Restore</span> <span class="tag sim" data-t="simulated">Simulated in the demo</span></h3>
+                <div class="step-text">
+                  <p class="step-sub" data-t="t4s">Write an image back</p>
+                  <ul class="facts">
+                    <li data-t="t4a">Choose an image, then the target drive. The live stick searches the connected drives for backups, the demo shows three sample images.</li>
+                    <li data-t="t4b">A drive is refused if it is the boot stick, locked, in use, holds the image, or is smaller than the drive the image came from. The reason is shown next to it.</li>
+                    <li data-t="t4c">Before anything starts you have to tick “Overwrite all data on …” with the drive's name and path. Change the selection and the tick is gone.</li>
+                    <li data-t="t4d"><b>Check image</b> reads every file of a backup and compares its SHA-&#8288;256 checksum. A restore always does this before it writes.</li>
+                  </ul>
+                </div>
+                <figure class="shot"><img data-shot="tour-restore" src="./assets/tour-restore-en.webp" width="1920" height="1230" loading="lazy" data-alt="altTourRestore" alt="Restore view with three sample images, the target list with reasons for refused drives and the confirmation box" /></figure>
+              </article>
+              <article class="panel-step">
+                <h3><span data-t="t5">Logs</span> <span class="tag ok" data-t="works">Works</span></h3>
+                <div class="step-text">
+                  <p class="step-sub" data-t="t5s">Read what happened</p>
+                  <ul class="facts">
+                    <li data-t="t5a">Every scan and every step of a job is logged with time, level and source.</li>
+                    <li data-t="t5b">Filter by level or search the text. The newest entry is always visible at the bottom of the other views.</li>
+                    <li data-t="t5c">The log lives in memory for this session and keeps the latest 1,000 entries. Nothing is written to a file.</li>
+                    <li data-t="t5d">Switch the language and the entries already in the log switch too.</li>
+                  </ul>
+                </div>
+                <figure class="shot"><img data-shot="tour-logs" src="./assets/tour-logs-en.webp" width="1920" height="1230" loading="lazy" data-alt="altTourLogs" alt="Log view with the entries of a finished simulated backup" /></figure>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="safety">
+        <div class="wrap split">
+          <div>
+            <h2 data-t="safeTitle">The stick you boot from stays locked.</h2>
+            <p class="lead" data-t="safeLead">The worst mistake a restore tool can make is writing to the wrong drive. The live system runs from RAM, so the stick is no longer mounted. DiskReap recognizes it by its filesystem UUID instead.</p>
+          </div>
+          <div class="panel">
+            <button type="button" class="switch js-only" id="known" role="switch" aria-checked="true">
+              <span data-t="known">Boot stick recognized</span><i></i>
+            </button>
+            <p id="verdict" role="status" data-t="verdictKnown">For a restore, only a free drive can be the target. The boot stick and drives in use are refused.</p>
+            <p class="small js-only" data-t="safeTry">Click a drive to try a restore onto it. What if the stick isn't recognized? Flip the switch.</p>
+          </div>
+        </div>
+        <div class="wrap bay">
+          <canvas id="bay" aria-hidden="true"></canvas>
+          <img class="still" src="./assets/bay.webp" width="1400" height="538" loading="lazy" alt="" />
+          <ul id="drives">
+            <li class="locked"><b>Samsung SSD 990 PRO</b><code>/dev/nvme0n1</code><em data-t="inUse">IN USE</em></li>
+            <li><b>Seagate IronWolf</b><code>/dev/sda</code><em data-t="writable">AVAILABLE</em></li>
+            <li class="locked"><b>SanDisk Ultra Fit</b><code>/dev/sdb</code><em>BOOT/LOCKED</em></li>
+          </ul>
+        </div>
+        <p class="wrap small center" data-t="safeNote">The sample data combines states that would not meet on a real stick, so that you can see every rule at once.</p>
+
+        <div class="wrap rules">
+          <div>
+            <h3 data-t="rulesTitle">The rules in full</h3>
+            <p class="small" data-t="rulesLead">Locked means: DiskReap won't accept the drive as a target.</p>
+            <ol class="rulelist" id="rulelist">
+              <li><b data-t="rule1">The boot stick is neither source nor target.</b> <span data-t="rule1d">DiskReap recognizes it by the file system UUID that the boot loader passes in <code>archisosearchuuid</code>, or by the mount point <code>/run/archiso/bootmnt</code>.</span></li>
+              <li><b data-t="rule2">Stick not found: every drive is locked.</b> <span data-t="rule2d">This applies when DiskReap was started from a live stick but no drive matches it. So the stick has to stay plugged in, even though the system runs from RAM.</span></li>
+              <li><b data-t="rule3">Read-only drives are locked.</b> <span data-t="rule3d">The kernel reports this in the <code>RO</code> column of <code>lsblk</code>.</span></li>
+              <li><b data-t="rule4">A drive in use is no restore target.</b> <span data-t="rule4d">In use means that something on it is mounted, also inside LUKS or LVM. Right before writing, the kernel has to confirm that nothing uses the drive.</span></li>
+              <li><b data-t="rule5">A drive that is too small is no restore target.</b> <span data-t="rule5d">It must be at least as large as the drive the image came from.</span></li>
+              <li><b data-t="rule6">The source of a backup can't be its target.</b></li>
+              <li><b data-t="rule7">A restore needs your tick.</b> <span data-t="rule7d">The box names the drive and its path. Every new selection and every replugged drive clears it.</span></li>
+              <li><b data-t="rule8">A live stick never invents drives on its own.</b> <span data-t="rule8d">If the scan fails there, the list stays empty. Sample data only appears if you force it with <code>DISKREAP_MOCK=1</code>.</span></li>
+            </ol>
+          </div>
+          <div>
+            <h3 data-t="proofTitle">Covered by tests</h3>
+            <ul class="tests">
+              <li><code>locks_boot_medium_even_when_not_mounted</code> <span data-t="proof1">The stick is locked although it isn't mounted.</span></li>
+              <li><code>locks_everything_when_boot_medium_is_missing</code> <span data-t="proof2">With an unknown stick, every drive is locked.</span></li>
+              <li><code>live_system_never_shows_mock_data</code> <span data-t="proof3">On the live system a failed scan gives an empty list, not sample data.</span></li>
+              <li><code>parses_disks_and_partitions</code> <span data-t="proof4">Loop and zram devices are skipped, the EFI partition is found, a mount inside LUKS counts as in use.</span></li>
+              <li><code>restore_refuses_unsafe_targets</code> <span data-t="proof5">The engine refuses locked drives, drives in use, drives that are too small and the drive that holds the image.</span></li>
+            </ul>
+            <p class="small" data-t="proofNote">The tests feed the scanner hand-written <code>lsblk</code> output. They don't touch real drives.</p>
+            <h3 data-t="gapsTitle">What is still missing</h3>
+            <ul class="gaps">
+              <li data-t="gap1">With a real stick, the lock has only been tried on one laptop so far. Other computers and sticks are still to come.</li>
+              <li data-t="gap2">No test covers the read-only lock, recognizing the stick by its mount point or reading temperatures yet.</li>
+              <li data-t="gap5">The backup wizard doesn’t check beforehand whether the image will fit on the target. If it runs full, the job fails and the incomplete backup is deleted.</li>
+              <li data-t="gap3">Backup and restore have only run on one laptop, with a Windows drive. Linux file systems such as ext4 and btrfs still have to be tried on real drives.</li>
+              <li data-t="gap4">A device path such as <code>/dev/sda</code> can point to another drive after replugging. Right before its first write the engine therefore reads all drives again and also compares model, serial number and size. Two drives without a serial number can still look the same.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="inside">
+        <div class="wrap">
+          <h2 data-t="insideTitle">Under the hood</h2>
+          <p class="lead" data-t="insideLead">What the app does on your computer, and how the imaging engine works on the live stick.</p>
+
+          <div class="block">
+            <h3><span data-t="nowTitle">Finding drives: only reading</span> <span class="tag ok" data-t="works">Works</span></h3>
+            <p class="text" data-t="nowText">The interface gets its drives through the backend command <code>get_disks</code>. The Rust backend answers it by running <code>lsblk</code> and reading a few status files of the kernel. It also looks at the kernel’s list of drives once per second and updates the view when you connect or disconnect one. The commands for real jobs are refused unless DiskReap was started from the live stick. The app’s security policy allows no connection to the internet.</p>
+            <ol class="flow" id="flow">
+              <li class="node"><b data-t="boxUi">Interface</b><span>React, TypeScript</span></li>
+              <li class="link"><code>get_disks</code></li>
+              <li class="node"><b>Backend</b><span>Rust, Tauri 2</span></li>
+              <li class="link"><code>lsblk</code></li>
+              <li class="node"><b>Linux</b><span data-t="boxKernelSub">block devices, sensors</span></li>
+            </ol>
+            <div class="cmd" id="cmd">
+              <pre tabindex="0"><code>lsblk --json --bytes --output <span data-g="a">NAME</span>,<wbr /><span data-g="a">PATH</span>,<wbr /><span data-g="a">TYPE</span>,<wbr /><span data-g="a">SIZE</span>,<wbr /><span data-g="b">MODEL</span>,<wbr /><span data-g="b">SERIAL</span>,<wbr /><span data-g="c">TRAN</span>,<wbr /><span data-g="c">ROTA</span>,<wbr /><span data-g="c">RM</span>,<wbr /><span data-g="d">RO</span>,<wbr /><span data-g="e">FSTYPE</span>,<wbr /><span data-g="e">LABEL</span>,<wbr /><span data-g="e">PARTLABEL</span>,<wbr /><span data-g="f">UUID</span>,<wbr /><span data-g="e">PARTTYPE</span>,<wbr /><span data-g="g">FSUSED</span>,<wbr /><span data-g="h">MOUNTPOINTS</span></code></pre>
+              <dl class="cols">
+                <div data-g="a"><dt><code>NAME</code> <code>PATH</code> <code>TYPE</code> <code>SIZE</code></dt><dd data-t="colsA">What is a drive, what is a partition, and how big. Loop and zram devices are skipped.</dd></div>
+                <div data-g="b"><dt><code>MODEL</code> <code>SERIAL</code></dt><dd data-t="colsB">The name of the drive. The serial number isn’t shown, the engine uses it to recognize the drive.</dd></div>
+                <div data-g="c"><dt><code>TRAN</code> <code>ROTA</code> <code>RM</code></dt><dd data-t="colsC">The type: NVMe SSD, SSD, hard drive or USB.</dd></div>
+                <div data-g="d"><dt><code>RO</code></dt><dd data-t="colsD">Read-only drives get locked.</dd></div>
+                <div data-g="e"><dt><code>FSTYPE</code> <code>LABEL</code> <code>PARTLABEL</code> <code>PARTTYPE</code></dt><dd data-t="colsE">File system, name and colour of a partition, and whether it is the EFI partition.</dd></div>
+                <div data-g="f"><dt><code>UUID</code></dt><dd data-t="colsF">Shown in the details and compared with the UUID of the boot stick.</dd></div>
+                <div data-g="g"><dt><code>FSUSED</code></dt><dd data-t="colsG">Used space. <code>lsblk</code> reports it only for mounted file systems; otherwise the whole partition counts.</dd></div>
+                <div data-g="h"><dt><code>MOUNTPOINTS</code></dt><dd data-t="colsH">Whether a drive is in use, and a second way to spot the boot stick.</dd></div>
+              </dl>
+            </div>
+            <p class="small" data-t="tempNote">Temperatures come from the kernel's <code>hwmon</code> sensor files under <code>/sys/block</code>. SMART is not queried yet.</p>
+          </div>
+
+          <div class="block">
+            <h3><span data-t="planTitle">The way of the data</span> <span class="tag ok" data-t="tested">Works, tested on one laptop</span></h3>
+            <p class="text" data-t="planText">On the live stick the engine works with established tools. It is new and has been tried on one laptop so far.</p>
+            <ol class="pipe" id="pipe">
+              <li class="end"><b data-t="pipeFrom">Drive</b></li>
+              <li><code>sfdisk</code><span data-t="p1d">saves the partition table and recreates it on the target</span></li>
+              <li><code>partclone</code><span data-t="p2d">copies only the used blocks of a file system</span></li>
+              <li><code>zstd</code><span data-t="p3d">compresses the data on its way into the image</span></li>
+              <li><code>SHA-&#8288;256</code><span data-t="p4d">a checksum per file shows later whether it is still intact</span></li>
+              <li class="end"><b data-t="pipeTo">Image</b></li>
+            </ol>
+            <p class="small" data-t="planNote">A restore runs the other way, after checking every file. partclone handles ext2/3/4, btrfs, XFS, F2FS, NTFS, FAT, exFAT and HFS+. Everything else, such as LUKS, LVM or BitLocker, is copied byte by byte in full. Of a swap partition only the header is kept. With a passphrase, each file is encrypted with age after compression.</p>
+          </div>
+
+          <div class="block halves">
+            <div>
+              <h3><span data-t="imageTitle">The backup folder</span> <span class="tag ok" data-t="tested">Works, tested on one laptop</span></h3>
+              <p class="text" data-t="imageText">Each backup is a folder below <code>DiskReap/</code> on the target: one file per partition, the partition table, the boot area and a <code>manifest.json</code> that lists them.</p>
+              <ul class="facts">
+                <li data-t="m1">The manifest records the source drive, its partitions, the DiskReap version and the time of creation. It stays readable even if the backup is encrypted.</li>
+                <li data-t="m2">For every image file it records the stored size and a SHA-&#8288;256 checksum.</li>
+                <li data-t="m3">It carries a format version, currently 1. A manifest with another version is refused with a clear message.</li>
+                <li data-t="m4">It is written last. A folder without a manifest is an incomplete backup and isn’t offered for a restore.</li>
+              </ul>
+            </div>
+            <figure class="code manifest">
+              <pre tabindex="0"><code><i>{</i>
+  <b>"format_version"</b>: 1,
+  <b>"tool_version"</b>: "0.1.0",
+  <b>"created_at_unix"</b>: <i>…</i>,
+  <b>"encrypted"</b>: false,
+  <b>"source"</b>: <i>{</i>
+    <b>"model"</b>: "Samsung SSD 990 PRO 1TB",
+    <b>"serial"</b>: <i>…</i>,
+    <b>"size_bytes"</b>: 1000204886016,
+    <b>"sector_size"</b>: 512
+  <i>}</i>,
+  <b>"partition_table"</b>: <i>{ … }</i>,
+  <b>"boot_area"</b>: <i>{ … }</i>,
+  <b>"images"</b>: <i>[{</i>
+    <b>"number"</b>: 2,
+    <b>"filesystem"</b>: "ext4",
+    <b>"content"</b>: "partclone",
+    <b>"data_bytes"</b>: <i>…</i>,
+    <b>"file"</b>: "partition-2.img.zst",
+    <b>"stored_bytes"</b>: <i>…</i>,
+    <b>"sha256"</b>: <i>…</i>
+  <i>}]</i>
+<i>}</i></code></pre>
+              <figcaption class="small" data-t="manifestNote">A sketch with the field names from <code>src-tauri/src/engine/manifest.rs</code>, shortened.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="stick" data-nav="inside">
+        <div class="wrap">
+          <h2 data-t="stickTitle">The stick boots straight into the app.</h2>
+          <p class="lead"><span class="tag ok" data-t="stickTag">Tested on one laptop</span> <span data-t="stickLead">The live system is an archiso profile in the repository, based on Arch Linux. It has booted from a real USB stick on one laptop. An earlier build also booted in QEMU under UEFI and BIOS.</span></p>
+          <ol class="boot" id="boot-steps">
+            <li>
+              <h3 data-t="b1">Boot menu</h3>
+              <p data-t="b1d">For UEFI with systemd-boot and for BIOS with syslinux. The first entry starts by itself after 3 seconds, the second one is for screens that stay black with the normal graphics driver.</p>
+              <figure class="file">
+                <figcaption><code>iso/efiboot/loader/</code></figcaption>
+                <pre tabindex="0"><code>timeout 3
+default 01-diskreap.conf
+
+title   DiskReap (UEFI, copytoram)</code></pre>
+              </figure>
+            </li>
+            <li>
+              <h3 data-t="b2">Into memory</h3>
+              <p data-t="b2d"><code>copytoram=y</code> copies the system into RAM. After that the stick is no longer mounted, which is why DiskReap recognizes it by <code>archisosearchuuid</code> instead.</p>
+              <figure class="file">
+                <figcaption><code>iso/efiboot/loader/entries/01-diskreap.conf</code></figcaption>
+                <pre tabindex="0"><code>options
+  archisobasedir=%INSTALL_DIR%
+  <mark>archisosearchuuid=%ARCHISO_UUID%</mark>
+  <mark>copytoram=y</mark> quiet …</code></pre>
+              </figure>
+            </li>
+            <li>
+              <h3 data-t="b3">Straight into DiskReap</h3>
+              <p data-t="b3d">A systemd service starts cage, a kiosk compositor, with DiskReap as its only window. There is no login prompt, no desktop and no shell: the prompt on the first console is masked, the other consoles are switched off. DiskReap runs as root there, because imaging needs direct access to the drives.</p>
+              <figure class="file">
+                <figcaption><code>iso/airootfs/etc/systemd/system/diskreap.service</code></figcaption>
+                <pre tabindex="0"><code>Conflicts=getty@tty1.service
+<mark>ExecStart=/usr/bin/cage -- /usr/local/bin/diskreap</mark>
+User=root</code></pre>
+              </figure>
+            </li>
+            <li>
+              <h3 data-t="b4">Crash or quit</h3>
+              <p data-t="b4d">If DiskReap crashes, systemd starts it again after one second. If you quit it normally, the computer powers off.</p>
+              <figure class="file">
+                <figcaption><code>iso/airootfs/etc/systemd/system/diskreap.service</code></figcaption>
+                <pre tabindex="0"><code><mark>SuccessAction=poweroff</mark>
+<mark>Restart=on-failure</mark>
+RestartSec=1</code></pre>
+              </figure>
+            </li>
+          </ol>
+          <div class="pair">
+            <div>
+              <h3 data-t="alsoTitle">Also in the profile</h3>
+              <ul class="facts">
+                <li data-t="also1">Internal partitions are not mounted automatically: <code>systemd-gpt-auto-generator</code> is masked.</li>
+                <li data-t="also2">Without a supported graphics card, cage renders on the CPU instead of giving up.</li>
+                <li data-t="also3">The system image is a squashfs compressed with zstd.</li>
+                <li data-t="also4">Packages: <code>base</code>, <code>linux</code>, <code>linux-firmware</code>, <code>mkinitcpio</code>, <code>mkinitcpio-archiso</code>, <code>pv</code>, <code>syslinux</code>, <code>cage</code>, <code>mesa</code>, <code>webkit2gtk-4.1</code>, <code>partclone</code>.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 data-t="openTitle">Still open</h3>
+              <ul class="facts">
+                <li data-t="open1">Booting it on more computers with different graphics cards.</li>
+                <li data-t="open2">Choosing the keyboard layout. For now it is always German.</li>
+                <li data-t="open3">Signing for Secure Boot. Until then it has to be switched off.</li>
+                <li data-t="open4">Trying the engine with more drives and file systems.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" id="status">
+        <h2 data-t="statusTitle">Where it stands</h2>
+        <table>
+          <tbody>
+            <tr class="ok"><th scope="row" data-t="st1">Desktop app in German and English</th><td data-t="works">Works</td></tr>
+            <tr class="ok"><th scope="row" data-t="st2">Reading drives and partitions with lsblk</th><td data-t="tested">Works, tested on one laptop</td></tr>
+            <tr class="ok"><th scope="row" data-t="st9">Browser demo with the real interface</th><td data-t="works">Works</td></tr>
+            <tr class="ok"><th scope="row" data-t="st7">Lock for the boot stick</th><td data-t="tested">Works, tested on one laptop</td></tr>
+            <tr class="sim"><th scope="row" data-t="st8">Temperature from the kernel's sensors</th><td data-t="untried">Written, not tested yet</td></tr>
+            <tr class="ok"><th scope="row" data-t="st3">Backup, check and restore</th><td data-t="tested">Works, tested on one laptop</td></tr>
+            <tr class="ok"><th scope="row" data-t="st10">Backup options in the wizard</th><td data-t="tested">Works, tested on one laptop</td></tr>
+            <tr class="ok"><th scope="row" data-t="st4">Live image on Arch Linux</th><td data-t="tested">Works, tested on one laptop</td></tr>
+            <tr class="ok"><th scope="row" data-t="st11">Manifest and write guard for the engine</th><td data-t="tested">Works, tested on one laptop</td></tr>
+            <tr class="ok"><th scope="row" data-t="st5">Imaging with partclone, zstd and sfdisk</th><td data-t="tested">Works, tested on one laptop</td></tr>
+            <tr><th scope="row" data-t="st6">SMART health checks</th><td data-t="planned">Planned</td></tr>
+            <tr><th scope="row" data-t="st12">A finished ISO to download</th><td data-t="notYet">Not yet</td></tr>
+          </tbody>
+        </table>
+        <h3 data-t="nextTitle">What comes next</h3>
+        <p class="small" data-t="nextLead">The plan as it stands. There are no dates, and the order can still change.</p>
+        <ol class="next" id="next">
+          <li data-t="next1">Try backup and restore with Linux file systems on real drives.</li>
+          <li data-t="next2">Choose single partitions instead of the whole drive.</li>
+          <li data-t="next3">Try the live image on more computers.</li>
+          <li data-t="next4">SMART checks for the health of the drives.</li>
+        </ol>
+      </section>
+
+      <section class="wrap" id="build">
+        <h2 data-t="buildTitle">Build it yourself</h2>
+        <p class="lead" data-t="buildLead">You need Rust 1.92 or newer and Node.js 22.12 or a newer LTS release, on Linux or on Windows with WSL2. There are no finished packages to download yet.</p>
+        <div class="workshop" id="workshop">
+          <div class="code" id="code">
+            <div class="codebar js-only">
+              <button type="button" data-os="debian" aria-pressed="true">Ubuntu, Debian</button>
+              <button type="button" data-os="arch" aria-pressed="false">Arch Linux</button>
+              <button type="button" id="copy" data-t="copy">Copy</button>
+            </div>
+            <pre tabindex="0" data-panel="debian"><code>sudo apt update
+sudo apt install -y build-essential curl wget file \
+  libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+  libayatana-appindicator3-dev librsvg2-dev \
+  cargo rustc nodejs npm
+
+cd diskreap
+make run</code></pre>
+            <pre tabindex="0" data-panel="arch"><code># <span data-t="untested">Not tested yet</span>
+sudo pacman -Syu --needed base-devel curl wget file \
+  openssl webkit2gtk-4.1 appmenu-gtk-module \
+  libappindicator-gtk3 librsvg xdotool rust nodejs npm
+
+cd diskreap
+make run</code></pre>
+          </div>
+          <div class="window">
+            <img data-shot="dashboard" src="./assets/dashboard-en.webp" width="1920" height="1230" loading="lazy" data-alt="altDashboard" alt="DiskReap dashboard with three drives and their partitions" />
+          </div>
+        </div>
+        <div class="more">
+          <div>
+            <h3 data-t="cmdTitle">Commands</h3>
+            <dl class="defs">
+              <div><dt><code>make dev</code></dt><dd data-t="cmd1">Development with hot reload</dd></div>
+              <div><dt><code>make run</code></dt><dd data-t="cmd2">Build and start the release version</dd></div>
+              <div><dt><code>make test</code></dt><dd data-t="cmd3">All tests: Vitest and <code>cargo test</code> for both crates</dd></div>
+              <div><dt><code>make check</code></dt><dd data-t="cmd4">Types, rustfmt and clippy</dd></div>
+              <div><dt><code>make site-preview</code></dt><dd data-t="cmd5">This page with the demo on <code>localhost:8080</code></dd></div>
+              <div><dt><code>make tui</code></dt><dd data-t="cmd6">The earlier terminal skeleton</dd></div>
+            </dl>
+          </div>
+          <div>
+            <h3 data-t="repoTitle">In the repository</h3>
+            <dl class="defs short">
+              <div><dt><code>src/</code></dt><dd data-t="repo1">Interface in React: dashboard, backup, restore, logs</dd></div>
+              <div><dt><code>src-tauri/</code></dt><dd data-t="repo2">Rust backend: lsblk scanner, lock for the boot stick and the imaging engine</dd></div>
+              <div><dt><code>tui/</code></dt><dd data-t="repo3">Earlier terminal skeleton with stubs, no longer developed</dd></div>
+              <div><dt><code>iso/</code></dt><dd data-t="repo4">archiso profile for the live stick</dd></div>
+              <div><dt><code>site/</code></dt><dd data-t="repo5">This page with the 3D scenes and the demo</dd></div>
+              <div><dt><code>docs/</code></dt><dd data-t="repo6">The built page for GitHub Pages</dd></div>
+              <div><dt><code>scripts/</code></dt><dd data-t="repo7">Tests, ISO build and the boot test in QEMU</dd></div>
+            </dl>
+          </div>
+          <div>
+            <h3 data-t="knowTitle">Good to know</h3>
+            <ul class="facts">
+              <li data-t="know1">On WSL2 the window opens through WSLg. WSL2 normally shows only virtual disks without partitions, so the app displays sample data there and says so in the sidebar. The same happens wherever <code>lsblk</code> fails or finds no partitioned drive.</li>
+              <li data-t="know2"><code>DISKREAP_MOCK=1</code> forces sample data, <code>DISKREAP_MOCK=0</code> forbids it.</li>
+              <li data-t="know3">Apart from the live stick, the app has only been run on Ubuntu 26.04 under WSL2. The commands for Arch Linux are untested. If you try them, a short report helps.</li>
+              <li data-t="know4">The tests run on your machine with <code>make test</code>. There is no CI yet.</li>
+            </ul>
+            <h3 data-t="stackTitle">Built with</h3>
+            <ul class="chips" id="stack">
+              <li>Tauri 2</li>
+              <li>Rust</li>
+              <li>React 19</li>
+              <li>TypeScript 7</li>
+              <li>Vite 8</li>
+              <li>Tailwind CSS 4</li>
+              <li>Vitest 5</li>
+              <li>three.js</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="wrap columns">
+          <div>
+            <h2 data-t="faqTitle">Questions and answers</h2>
+            <p class="lead" data-t="faqLead">Short answers. The sections above have the details.</p>
+          </div>
+          <div class="faq">
+            <details name="faq">
+              <summary><h3 data-t="q1">Can I back up my computer with DiskReap today?</h3></summary>
+              <p data-t="a1">You can, but don’t make it your only backup yet. Backup and restore have worked on one laptop with a Windows drive, other hardware is untested. For a backup you have to rely on, also use a proven tool such as Clonezilla or Rescuezilla.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q2">Can the preview harm my data?</h3></summary>
+              <p data-t="a2">On an installed system it only reads: it runs <code>lsblk</code>, reads status files of the kernel and remembers your language in its own settings. On the live stick a backup writes a new folder to the partition you choose, and a restore overwrites the drive you choose. To find backups, it briefly mounts partitions read-only.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q3">What exactly does “bare-metal” mean?</h3></summary>
+              <p data-t="a3">That a restore doesn't need an installed system. The image holds the whole drive, so you can write it to an empty one, the “bare metal”.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q4">Which file systems does it handle?</h3></summary>
+              <p data-t="a4">For ext2/3/4, btrfs, XFS, F2FS, NTFS, FAT, exFAT and HFS+ only the used blocks are saved. Other partitions are copied in full. The file system must have been shut down cleanly.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q5">How big will an image be?</h3></summary>
+              <p data-t="a5">Only used blocks are saved where the file system is known, and zstd compresses them. In the sample data, 426 GB of data become an image of 231 GB. That number is an example, not a measurement.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q6">Can I restore to a smaller drive?</h3></summary>
+              <p data-t="a6">No. The target must be at least as large as the drive the image came from, even if that drive was half empty. A larger drive is fine. The partitions keep their size, the extra space stays free.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q7">What about encrypted drives?</h3></summary>
+              <p data-t="a7">They are copied byte by byte, including free space, because DiskReap doesn’t open them. The data inside stays encrypted. The image is about as large as the partition.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q8">Will an image be readable without DiskReap?</h3></summary>
+              <p data-t="a8">Yes, by hand. The files are ordinary zstd files, encrypted ones are age files, and inside are partclone images and an sfdisk dump. The <code>zstd</code>, <code>age</code>, <code>partclone</code> and <code>sfdisk</code> commands can read them.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="qStore">Where will the image be stored?</h3></summary>
+              <p data-t="aStore">On a partition of a second drive, in the folder <code>DiskReap</code>. It needs ext2/3/4, XFS, btrfs, F2FS, NTFS or exFAT. FAT32 doesn’t work because its files end at 4 GB. Existing files stay. Network shares are not planned so far.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="qParts">Can I back up single partitions, or only what has changed?</h3></summary>
+              <p data-t="aParts">DiskReap always takes a whole drive. Choosing single partitions may come later. Incremental backups and restoring single files are not part of the plan so far.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q9">Does DiskReap need the internet?</h3></summary>
+              <p data-t="a9">No. The app's security policy only allows the channel between interface and backend. This page loads nothing from other servers and sets no cookies. It only remembers your language in your browser.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q10">Does it run on Windows or macOS?</h3></summary>
+              <p data-t="a10">DiskReap is made for Linux, because the scanner relies on <code>lsblk</code>. On Windows it runs inside WSL2 and shows sample data there. It has not been tried on macOS.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="qStick">What hardware does the stick need?</h3></summary>
+              <p data-t="aStick">A 64-bit PC (x86_64) that can boot from USB, with BIOS or UEFI. Secure Boot has to be switched off. The image is about 1.2 GB, so a 2 GB stick is enough. In a virtual machine it ran with 2 GB of RAM; 4 GB or more is the safer choice.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="qUnplug">Can I unplug the stick once DiskReap is running?</h3></summary>
+              <p data-t="aUnplug">No. The system runs from RAM, but DiskReap locks every drive when it can't find the stick it was started from.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q11">Why another backup tool?</h3></summary>
+              <p data-t="a11">There are finished tools: Clonezilla with text menus, Rescuezilla with a graphical interface. DiskReap tries a stick that boots straight into a single program, draws every drive to scale and shows its locks before you choose anything.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q12">Which licence does DiskReap have?</h3></summary>
+              <p data-t="a12">The GNU General Public License, version 3. You may use, change and share DiskReap, but if you share it, you have to pass on the source code under the same licence. The licences of the bundled libraries and fonts are listed under <a href="./licenses.txt">Third-party licenses</a>.</p>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q13">How can I help?</h3></summary>
+              <p data-t="a13">Try the demo and report what is unclear. Build the app on your distribution, above all on Arch Linux, where the commands are untested. If you know partclone or archiso well, check the technical part of this page for mistakes.</p>
+              <a data-repo="issues" hidden data-t="issueLink">Open an issue on GitHub</a>
+            </details>
+            <details name="faq">
+              <summary><h3 data-t="q14">When will it be finished?</h3></summary>
+              <p data-t="a14">There is no date. <a href="#status">The status</a> shows what works and what comes next.</p>
+            </details>
+          </div>
+        </div>
+        <div class="wrap glossary">
+          <h3 data-t="glossTitle">Words used on this page</h3>
+          <dl class="gloss">
+            <div><dt>Image</dt><dd data-t="g1">One or more files that hold the contents of a drive.</dd></div>
+            <div><dt>Partition</dt><dd data-t="g2">A section of a drive with its own file system, such as EFI, Root or Home.</dd></div>
+            <div><dt data-t="g3t">Live system</dt><dd data-t="g3">An operating system that starts from a stick without being installed.</dd></div>
+            <div><dt data-t="g4t">Mounted</dt><dd data-t="g4">A file system is mounted when the running system has opened it for use.</dd></div>
+            <div><dt>UUID</dt><dd data-t="g5">An ID that a file system gets when it is created. It stays the same wherever the drive is plugged in.</dd></div>
+            <div><dt>zstd</dt><dd data-t="g6">A compression method that can be tuned between fast and small.</dd></div>
+            <div><dt>SHA-&#8288;256</dt><dd data-t="g7">A checksum. If a file changes, the checksum no longer matches.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="finale" id="finale">
+        <canvas id="word" aria-hidden="true"></canvas>
+        <img class="still" src="./assets/word.webp" width="1600" height="420" loading="lazy" alt="" />
+        <div class="wrap">
+          <h2 data-t="endTitle">Your turn.</h2>
+          <p class="actions">
+            <a class="button primary" href="#try" data-t="endTry">Boot the demo</a>
+            <a class="button" data-repo hidden data-t="ctaRepo">View on GitHub</a>
+          </p>
+          <p class="small gl-only" data-t="endNote">These are the same 426 cubes as at the top. Give them a click.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p><span data-t="footVersion">DiskReap 0.1.0, early preview</span><span data-t="footer">Built with Tauri, Rust and React</span></p>
+      <p data-t="footPrivacy">No cookies, no tracking, nothing loaded from other servers.</p>
+      <p class="footlinks"><a href="./licenses.txt" data-t="licenses">Third-party licenses</a><a data-repo hidden>GitHub</a></p>
+    </footer>
+  </body>
+</html>

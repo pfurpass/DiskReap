@@ -1,0 +1,14 @@
+# Live-System
+base
+linux
+linux-firmware
+mkinitcpio
+mkinitcpio-archiso
+pv
+syslinux
+# Grafische Oberfläche: Kiosk-Compositor und Tauri-Laufzeit
+cage
+mesa
+webkit2gtk-4.1
+# Imaging. sfdisk, mount und wipefs stecken in base, zstd und age im Programm.
+partclone

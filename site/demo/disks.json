@@ -1,0 +1,120 @@
+[
+  {
+    "path": "/dev/nvme0n1",
+    "model": "Samsung SSD 990 PRO 1TB",
+    "serial": null,
+    "kind": "nvme",
+    "sizeBytes": 1000204886016,
+    "unallocatedBytes": 86987464704,
+    "temperatureCelsius": 41,
+    "health": "good",
+    "lock": null,
+    "inUse": true,
+    "partitions": [
+      {
+        "path": "/dev/nvme0n1p1",
+        "label": "EFI",
+        "filesystem": "vfat",
+        "uuid": "6D80-4BDE",
+        "isEfi": true,
+        "sizeBytes": 536870912,
+        "usedBytes": 67108864,
+        "mountPoints": [
+          "/boot"
+        ]
+      },
+      {
+        "path": "/dev/nvme0n1p2",
+        "label": "Root",
+        "filesystem": "ext4",
+        "uuid": "6d80d8b5-4a2b-4439-ab5f-1ca515b6c06c",
+        "isEfi": false,
+        "sizeBytes": 128849018880,
+        "usedBytes": 50465865728,
+        "mountPoints": [
+          "/"
+        ]
+      },
+      {
+        "path": "/dev/nvme0n1p3",
+        "label": "Home",
+        "filesystem": "ext4",
+        "uuid": "6d80d7b5-4878-4439-ab5f-1ca43c36c06b",
+        "isEfi": false,
+        "sizeBytes": 515396075520,
+        "usedBytes": 227633266688,
+        "mountPoints": [
+          "/home"
+        ]
+      },
+      {
+        "path": "/dev/nvme0n1p4",
+        "label": "Windows",
+        "filesystem": "ntfs",
+        "uuid": "6D80DEB5F439545D",
+        "isEfi": false,
+        "sizeBytes": 268435456000,
+        "usedBytes": 148176371712,
+        "mountPoints": []
+      }
+    ]
+  },
+  {
+    "path": "/dev/sda",
+    "model": "Seagate IronWolf 4TB",
+    "serial": null,
+    "kind": "hdd",
+    "sizeBytes": 4000787030016,
+    "unallocatedBytes": 779561558016,
+    "temperatureCelsius": 34,
+    "health": "good",
+    "lock": null,
+    "inUse": false,
+    "partitions": [
+      {
+        "path": "/dev/sda1",
+        "label": "Backups",
+        "filesystem": "ext4",
+        "uuid": "15bc8169-b2eb-4721-a691-90d9758ade40",
+        "isEfi": false,
+        "sizeBytes": 3221225472000,
+        "usedBytes": 1331439861760,
+        "mountPoints": []
+      }
+    ]
+  },
+  {
+    "path": "/dev/sdb",
+    "model": "SanDisk Ultra Fit 32GB",
+    "serial": null,
+    "kind": "usb",
+    "sizeBytes": 30765219840,
+    "unallocatedBytes": 29108469760,
+    "temperatureCelsius": null,
+    "health": "good",
+    "lock": "boot_medium",
+    "inUse": false,
+    "partitions": [
+      {
+        "path": "/dev/sdb1",
+        "label": "DISKREAP",
+        "filesystem": "iso9660",
+        "uuid": "2026-12-23-10-00-00-00",
+        "isEfi": false,
+        "sizeBytes": 1468006400,
+        "usedBytes": 1468006400,
+        "mountPoints": []
+      },
+      {
+        "path": "/dev/sdb2",
+        "label": "ARCHISO_EFI",
+        "filesystem": "vfat",
+        "uuid": "15C6-F159",
+        "isEfi": true,
+        "sizeBytes": 188743680,
+        "usedBytes": 94371840,
+        "mountPoints": []
+      }
+    ]
+  }
+]
