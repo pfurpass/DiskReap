@@ -294,19 +294,21 @@ main > section:not(.story, .finale) { padding-block: clamp(3.5rem, 8vw, 7rem); }
 #drives em { margin-top: 0.4rem; padding: 0.25rem 0.625rem; border: 1px solid; border-radius: 4px; font: 500 0.75rem/1.5 var(--mono); color: var(--good); transition: color 0.3s; }
 #drives .locked em { color: var(--warn); }
 
-/* Regeln: Jedes Schloss schnappt zu, sobald die Liste ins Bild kommt. */
+/* Regeln: Die Symbole zeichnen sich der Reihe nach, sobald die Liste ins Bild kommt. */
 .rules { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5.5rem); margin-top: clamp(3rem, 6vw, 5rem); }
 .rules h3 + .small { margin-top: 0.25rem; }
 .rules h3:not(:first-child) { margin-top: 2.5rem; }
 .rulelist { margin-top: 1.25rem; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
-.rulelist li { position: relative; padding: 0.875rem 0 0.875rem 2.75rem; border-top: 1px solid var(--line); color: var(--soft); }
+.rulelist li { position: relative; min-height: 4.5rem; padding: 1rem 0 1rem 3.75rem; border-top: 1px solid var(--line); color: var(--soft); }
+.rulelist li:has(> b:last-child) { display: flex; align-items: center; }
 .rulelist b { display: block; color: var(--ink); font-weight: 500; }
-.rulelist li::before { content: ""; position: absolute; left: 0.25rem; top: 1.5rem; width: 1rem; height: 0.75rem; border-radius: 3px; background: var(--warn); }
-.rulelist li::after { content: ""; position: absolute; left: 0.4375rem; top: 0.9375rem; width: 0.625rem; height: 0.6875rem; border: 2px solid var(--warn); border-bottom: 0; border-radius: 0.3125rem 0.3125rem 0 0; transform-origin: 100% 100%; }
-.motion .rulelist:not(.seen) li::before { background: var(--faint); }
-.motion .rulelist:not(.seen) li::after { border-color: var(--faint); transform: translateY(-0.25rem) scaleX(-1); }
-.motion .rulelist.seen li::before { transition: background 0.2s calc(var(--i) * 0.14s + 0.25s); }
-.motion .rulelist.seen li::after { transition: transform 0.3s var(--settle) calc(var(--i) * 0.14s), border-color 0.2s calc(var(--i) * 0.14s + 0.25s); }
+.rulelist svg {
+  position: absolute; left: 0; top: 1rem; width: 2.5rem; height: 2.5rem; padding: 0.5625rem; border-radius: 10px;
+  background: color-mix(in srgb, var(--warn) 9%, var(--canvas)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 30%, var(--canvas));
+  fill: none; stroke: var(--warn); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1;
+}
+.motion .rulelist:not(.seen) svg { opacity: 0; transform: scale(0.7); stroke-dashoffset: 1; }
+.motion .rulelist.seen svg { transition: opacity 0.2s calc(var(--i) * 0.1s), transform 0.4s var(--settle) calc(var(--i) * 0.1s), stroke-dashoffset 0.7s ease-out calc(var(--i) * 0.1s + 0.1s); }
 .tests li::before { background: var(--good); }
 .tests code { display: block; padding: 0; background: none; color: var(--ink); font-size: 0.8125rem; }
 .tests span { font-size: 0.9375rem; }
