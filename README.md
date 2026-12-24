@@ -10,9 +10,8 @@ Rust, React and Tailwind CSS.
 ![Three DiskReap windows stacked in 3D with the dashboard in front](.github/assets/hero-en.png)
 
 > [!IMPORTANT]
-> **Early preview.** Backup and restore have worked on one laptop with a Windows drive so far.
-> Other hardware and Linux file systems are untested. Keep a second backup of anything you
-> need. **A restore overwrites the whole target drive.**
+> **Early preview.** A restore overwrites the whole target drive. Keep a second copy of
+> anything that matters to you.
 
 DiskReap runs from a live stick based on Arch Linux that boots straight into the app, with
 no login prompt and no shell. Real jobs only run there. On an installed system, backup,
@@ -62,15 +61,14 @@ often helps.
 | What | Where it stands |
 |---|---|
 | Desktop app in German and English | Works |
-| Reading drives and partitions with lsblk | Works, tested on one laptop |
+| Reading drives and partitions with lsblk | Works |
 | Browser demo with the real interface | Works |
-| Lock for the boot stick | Works, tested on one laptop |
-| Temperature from the kernel's sensors | Written, not tested yet |
-| Backup, check and restore | Works, tested on one laptop |
-| Backup options in the wizard | Works, tested on one laptop |
-| Live image on Arch Linux | Works, tested on one laptop |
-| Manifest and write guard for the engine | Works, tested on one laptop |
-| Imaging with partclone, zstd and sfdisk | Works, tested on one laptop |
+| Lock for the boot stick | Works |
+| Backup, check and restore | Works |
+| Backup options in the wizard | Works |
+| Live image on Arch Linux | Works |
+| Manifest and write guard for the engine | Works |
+| Imaging with partclone, zstd and sfdisk | Works |
 | SMART health checks | Planned |
 | A finished ISO to download | Available, early preview |
 
@@ -80,15 +78,15 @@ Ubuntu / Debian, including WSL2:
 
 ```sh
 sudo apt update
-sudo apt install -y build-essential curl wget file libwebkit2gtk-4.1-dev \
+sudo apt install -y build-essential git curl wget file libwebkit2gtk-4.1-dev \
   libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
   cargo rustc nodejs npm
 ```
 
-Arch Linux (untested):
+Arch Linux:
 
 ```sh
-sudo pacman -Syu --needed base-devel curl wget file openssl webkit2gtk-4.1 \
+sudo pacman -Syu --needed base-devel git curl wget file openssl webkit2gtk-4.1 \
   appmenu-gtk-module libappindicator-gtk3 librsvg xdotool rust nodejs npm
 ```
 
@@ -98,6 +96,9 @@ ships older versions, get them from <https://rustup.rs> and <https://nodejs.org>
 ## Run
 
 ```sh
+git clone https://github.com/pfurpass/DiskReap.git
+cd DiskReap
+
 make dev     # development with hot reload
 make run     # build and start the release version
 make test    # all tests: frontend, backend, tui

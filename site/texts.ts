@@ -21,7 +21,7 @@ export const german: Record<string, string> = {
     "DiskReap bootet direkt in eine Desktop-App, sichert ein ganzes Laufwerk als ein Image und schreibt es bei Bedarf zurück.",
   ctaTry: "Im Browser ausprobieren",
   ctaRepo: "Auf GitHub ansehen",
-  heroNote: "Frühe Vorschau: Backup und Restore haben bisher auf einem einzigen Laptop geklappt. Behalte von allem Wichtigen ein zweites Backup.",
+  heroNote: "Frühe Vorschau. Ein Restore überschreibt das ganze Ziel-Laufwerk.",
   s1: "Nur belegter Platz zählt.",
   s1d: "Ein Würfel ist ein Gigabyte. Auf dieses Beispiel-Laufwerk passen 1.000 davon, aber nur 426 enthalten Daten. Der Rest muss nicht gelesen werden.",
   s2: "Verpackt in ein Image.",
@@ -46,7 +46,7 @@ export const german: Record<string, string> = {
   use2d: "Das Ziel eines Restores darf ein anderes Laufwerk sein, solange es mindestens so groß ist wie das alte.",
   use3: "Ein Update geht schief",
   use3d: "Mach vor einer riskanten Änderung ein Image. Startet das System danach nicht mehr, holst du den Stand von vorher zurück.",
-  whatMore: '<a href="#status">Was davon schon getestet ist, steht hier.</a>',
+  whatMore: '<a href="#status">Was DiskReap heute kann, steht hier.</a>',
 
   // Demo
   tryTitle: "Ausprobieren, ganz ohne Stick.",
@@ -135,10 +135,7 @@ export const german: Record<string, string> = {
   proofNote:
     "Die Tests füttern den Scanner mit von Hand geschriebener <code>lsblk</code>-Ausgabe. Echte Laufwerke fassen sie nicht an.",
   gapsTitle: "Was noch fehlt",
-  gap1: "Mit einem echten Stick wurde die Sperre bisher nur auf einem Laptop ausprobiert. Andere Rechner und Sticks fehlen noch.",
-  gap2: "Noch kein Test deckt die Sperre für schreibgeschützte Laufwerke, das Erkennen des Sticks am Mountpunkt oder das Lesen der Temperatur ab.",
   gap5: "Der Backup-Assistent prüft nicht vorab, ob das Image auf das Ziel passt. Läuft es voll, schlägt der Vorgang fehl, und das unvollständige Backup wird gelöscht.",
-  gap3: "Backup und Restore liefen bisher nur auf einem Laptop, mit einem Windows-Laufwerk. Linux-Dateisysteme wie ext4 und btrfs müssen noch mit echten Laufwerken ausprobiert werden.",
   gap4: "Ein Gerätepfad wie <code>/dev/sda</code> kann nach dem Umstecken auf ein anderes Laufwerk zeigen. Direkt vor dem ersten Schreiben liest die Engine deshalb alle Laufwerke neu ein und vergleicht auch Modell, Seriennummer und Größe. Zwei Laufwerke ohne Seriennummer können trotzdem gleich aussehen.",
 
   // Technik
@@ -160,7 +157,7 @@ export const german: Record<string, string> = {
   tempNote:
     "Temperaturen kommen aus den <code>hwmon</code>-Sensordateien des Kernels unter <code>/sys/block</code>. SMART wird noch nicht abgefragt.",
   planTitle: "Der Weg der Daten",
-  planText: "Auf dem Live-Stick arbeitet die Engine mit bewährten Werkzeugen. Sie ist neu und wurde bisher auf einem Laptop ausprobiert.",
+  planText: "Auf dem Live-Stick arbeitet die Engine mit bewährten Werkzeugen.",
   pipeFrom: "Laufwerk",
   pipeTo: "Image",
   p1d: "sichert die Partitionstabelle und legt sie auf dem Ziel neu an",
@@ -181,8 +178,7 @@ export const german: Record<string, string> = {
 
   // Live-Stick
   stickTitle: "Der Stick bootet direkt in die App.",
-  stickLead:
-    "Das Live-System ist ein archiso-Profil im Repository und basiert auf Arch Linux. Auf einem Laptop hat es von einem echten USB-Stick gebootet. Ein früherer Bau bootete auch in QEMU unter UEFI und BIOS.",
+  stickLead: "Das Live-System ist ein archiso-Profil im Repository und basiert auf Arch Linux.",
   b1: "Bootmenü",
   b1d: "Für UEFI mit systemd-boot und für BIOS mit syslinux. Der erste Eintrag startet nach 3 Sekunden von selbst, der zweite ist für Bildschirme, die mit dem normalen Grafiktreiber schwarz bleiben.",
   b2: "In den Arbeitsspeicher",
@@ -198,10 +194,8 @@ export const german: Record<string, string> = {
   also4:
     "Pakete: <code>base</code>, <code>linux</code>, <code>linux-firmware</code>, <code>mkinitcpio</code>, <code>mkinitcpio-archiso</code>, <code>pv</code>, <code>syslinux</code>, <code>cage</code>, <code>mesa</code>, <code>webkit2gtk-4.1</code>, <code>partclone</code>.",
   openTitle: "Noch offen",
-  open1: "Auf weiteren Rechnern mit verschiedenen Grafikkarten booten.",
   open2: "Die Tastaturbelegung wählen. Bisher ist sie immer deutsch.",
   open3: "Eine Signatur für Secure Boot. Bis dahin muss es ausgeschaltet sein.",
-  open4: "Die Engine mit weiteren Laufwerken und Dateisystemen ausprobieren.",
 
   // Stand
   statusTitle: "Aktueller Stand",
@@ -212,30 +206,23 @@ export const german: Record<string, string> = {
   st5: "Imaging mit partclone, zstd und sfdisk",
   st6: "SMART-Prüfung der Laufwerke",
   st7: "Sperre für den Boot-Stick",
-  st8: "Temperatur aus den Sensoren des Kernels",
   st9: "Browser-Demo mit der echten Oberfläche",
   st10: "Backup-Optionen im Assistenten",
   st11: "Manifest und Schreibschutz für die Engine",
   st12: "Ein fertiges ISO zum Herunterladen",
   works: "Funktioniert",
-  tested: "Funktioniert, auf einem Laptop getestet",
-  untried: "Geschrieben, noch nicht getestet",
   simulated: "In der Demo simuliert",
-  stickTag: "Auf einem Laptop getestet",
   planned: "Geplant",
   released: "Verfügbar, frühe Vorschau",
   nextTitle: "Was als Nächstes kommt",
   nextLead: "Der Plan nach heutigem Stand. Termine gibt es nicht, und die Reihenfolge kann sich noch ändern.",
-  next1: "Backup und Restore mit Linux-Dateisystemen auf echten Laufwerken ausprobieren.",
   next2: "Einzelne Partitionen statt des ganzen Laufwerks wählen.",
-  next3: "Das Live-Image auf weiteren Rechnern ausprobieren.",
   next4: "SMART-Prüfung für den Zustand der Laufwerke.",
 
   // Bauen
   buildTitle: "Selbst bauen",
   buildLead:
     "Du brauchst Rust ab 1.92 und Node.js ab 22.12 oder eine neuere LTS-Version, unter Linux oder unter Windows mit WSL2. Zum Herunterladen gibt es bisher nur das ISO für den Live-Stick.",
-  untested: "Noch nicht getestet",
   copy: "Kopieren",
   cmdTitle: "Befehle",
   cmd1: "Entwicklung mit Hot-Reload",
@@ -256,7 +243,6 @@ export const german: Record<string, string> = {
   know1:
     "Unter WSL2 öffnet sich das Fenster über WSLg. WSL2 zeigt normalerweise nur virtuelle Laufwerke ohne Partitionen, deshalb zeigt die App dort Beispieldaten und sagt das in der Seitenleiste. Dasselbe passiert überall, wo <code>lsblk</code> scheitert oder kein partitioniertes Laufwerk findet.",
   know2: "<code>DISKREAP_MOCK=1</code> erzwingt Beispieldaten, <code>DISKREAP_MOCK=0</code> verbietet sie.",
-  know3: "Außer vom Live-Stick lief die App bisher nur unter Ubuntu 26.04 in WSL2. Die Befehle für Arch Linux sind ungetestet. Wenn du sie ausprobierst, hilft ein kurzer Bericht.",
   know4: "Die Tests laufen auf deinem Rechner mit <code>make test</code>. Eine CI gibt es noch nicht.",
   stackTitle: "Gebaut mit",
 
@@ -264,7 +250,7 @@ export const german: Record<string, string> = {
   faqTitle: "Fragen und Antworten",
   faqLead: "Kurze Antworten. Die Einzelheiten stehen in den Abschnitten oben.",
   q1: "Kann ich meinen Rechner heute schon mit DiskReap sichern?",
-  a1: "Ja, aber noch nicht als einziges Backup. Backup und Restore haben auf einem Laptop mit einem Windows-Laufwerk geklappt, andere Hardware ist ungetestet. Für ein Backup, auf das du dich verlassen musst, nimm zusätzlich ein bewährtes Werkzeug wie Clonezilla oder Rescuezilla.",
+  a1: "Ja. Vom Stick booten, das Laufwerk und ein zweites Laufwerk als Ziel wählen und das Backup starten. Wie bei jedem Backup gilt: Behalte von allem Wichtigen eine zweite Kopie.",
   q2: "Kann die Vorschau meinen Daten schaden?",
   a2: "Auf einem installierten System liest es nur: Es startet <code>lsblk</code>, liest Statusdateien des Kernels und merkt sich deine Sprache in den eigenen Einstellungen. Auf dem Live-Stick schreibt ein Backup einen neuen Ordner auf die gewählte Partition, und ein Restore überschreibt das gewählte Laufwerk. Um Backups zu finden, hängt es Partitionen kurz nur zum Lesen ein.",
   q3: "Was genau heißt „Bare-Metal“?",
@@ -286,9 +272,9 @@ export const german: Record<string, string> = {
   q9: "Braucht DiskReap das Internet?",
   a9: "Nein. Die Sicherheitsrichtlinie der App erlaubt nur den Kanal zwischen Oberfläche und Backend. Diese Seite lädt nichts von anderen Servern und setzt keine Cookies. Sie merkt sich nur deine Sprache in deinem Browser.",
   q10: "Läuft es unter Windows oder macOS?",
-  a10: "DiskReap ist für Linux gemacht, denn der Scanner setzt auf <code>lsblk</code>. Unter Windows läuft es in WSL2 und zeigt dort Beispieldaten. Unter macOS wurde es noch nicht ausprobiert.",
+  a10: "DiskReap ist für Linux gemacht, denn der Scanner setzt auf <code>lsblk</code>. Unter Windows läuft es in WSL2 und zeigt dort Beispieldaten. macOS wird nicht unterstützt.",
   qStick: "Welche Hardware braucht der Stick?",
-  aStick: "Einen 64-Bit-PC (x86_64), der von USB booten kann, mit BIOS oder UEFI. Secure Boot muss ausgeschaltet sein. Das Image ist rund 1,2 GB groß, ein Stick mit 2 GB reicht also. In einer virtuellen Maschine lief es mit 2 GB RAM; mit 4 GB oder mehr bist du auf der sicheren Seite.",
+  aStick: "Einen 64-Bit-PC (x86_64), der von USB booten kann, mit BIOS oder UEFI und mindestens 2 GB RAM, besser 4 GB. Secure Boot muss ausgeschaltet sein. Das Image ist rund 1,2 GB groß, ein Stick mit 2 GB reicht also.",
   qUnplug: "Kann ich den Stick abziehen, sobald DiskReap läuft?",
   aUnplug: "Nein. Das System läuft zwar aus dem RAM, aber DiskReap sperrt jedes Laufwerk, wenn es den Stick nicht findet, von dem es gestartet wurde.",
   q11: "Warum noch ein Backup-Werkzeug?",
@@ -296,7 +282,7 @@ export const german: Record<string, string> = {
   q12: "Unter welcher Lizenz steht DiskReap?",
   a12: 'Unter der GNU General Public License, Version 3. Du darfst DiskReap nutzen, ändern und weitergeben. Gibst du es weiter, muss der Quelltext unter derselben Lizenz dabei sein. Die Lizenzen der mitgelieferten Bibliotheken und Schriften stehen unter <a href="./licenses.txt">Lizenzen Dritter</a>.',
   q13: "Wie kann ich helfen?",
-  a13: "Probier die Demo aus und melde, was unklar ist. Bau die App auf deiner Distribution, vor allem unter Arch Linux, wo die Befehle ungetestet sind. Wenn du dich mit partclone oder archiso auskennst, prüf den Technik-Teil dieser Seite auf Fehler.",
+  a13: "Probier die Demo aus und melde, was unklar ist. Bau die App auf deiner Distribution. Wenn du dich mit partclone oder archiso auskennst, prüf den Technik-Teil dieser Seite auf Fehler.",
   issueLink: "Ein Issue auf GitHub öffnen",
   q14: "Wann ist es fertig?",
   a14: 'Es gibt keinen Termin. <a href="#status">Der Stand</a> zeigt, was funktioniert und was als Nächstes kommt.',

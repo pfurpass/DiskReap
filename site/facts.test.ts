@@ -219,7 +219,7 @@ test("Versionen und Voraussetzungen stimmen", () => {
 
 test("die Stand-Tabelle in den READMEs ist die der Seite", () => {
   const rows = [...block(/id="status"/, "</table>").matchAll(/<th scope="row" data-t="(\w+)">(.*?)<\/th><td data-t="(\w+)">(.*?)<\/td>/g)];
-  expect(rows).toHaveLength(12);
+  expect(rows).toHaveLength(11);
   const table = (markdown: string, heading: string) =>
     markdown
       .split(`## ${heading}\n`)[1]

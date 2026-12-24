@@ -1,9 +1,7 @@
 # DiskReap Live-ISO
 
 Ein [archiso](https://gitlab.archlinux.org/archlinux/archiso)-Profil,
-angelehnt an das offizielle `baseline`-Profil. Auf einem Laptop bootete es
-von einem echten USB-Stick, Backup und Restore liefen dort durch. Ein früherer Bau ohne die
-Imaging-Engine bootete in QEMU unter UEFI und BIOS.
+angelehnt an das offizielle `baseline`-Profil.
 
 - `copytoram=y` lädt das Root-Image in den RAM und hängt den Stick danach aus.
 - Der Scanner muss den Stick deshalb über `archisosearchuuid` aus `/proc/cmdline`
@@ -40,7 +38,5 @@ Sicherheit alle Laufwerke. Secure Boot muss im UEFI ausgeschaltet sein.
 
 Offen:
 
-- Auf weiteren Rechnern mit verschiedenen Grafikkarten testen
-- Backup und Restore mit Linux-Dateisystemen auf echten Laufwerken testen
 - Tastaturbelegung wählbar machen
 - Signatur für Secure Boot

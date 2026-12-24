@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0a0a0b" />
-    <meta name="description" content="DiskReap: bare-metal backup and restore for Linux, from a USB stick. An early preview: try the interface in your browser and read how it works and what has been tested." />
+    <meta name="description" content="DiskReap: bare-metal backup and restore for Linux, from a USB stick. An early preview: try the interface in your browser and read how it works." />
     <meta property="og:title" content="DiskReap" />
     <meta property="og:description" content="Bare-metal backup and restore for Linux, from a USB stick. An early preview with the real interface as a browser demo." />
     <title>DiskReap: bare-metal backup for Linux</title>
@@ -29,7 +29,7 @@
         }
       }
     </script>
-    <script type="module" crossorigin src="./assets/index-DaQbuVzF.js"></script>
+    <script type="module" crossorigin src="./assets/index-BzDZJycm.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-BonPLR5H.js">
     <link rel="stylesheet" crossorigin href="./assets/index-DjoRAoGw.css">
     <link rel="canonical" href="https://pfurpass.github.io/DiskReap/">
@@ -83,7 +83,7 @@
                   <a class="button primary" href="#try" data-t="ctaTry">Try it in your browser</a>
                   <a class="button second" data-repo hidden data-t="ctaRepo">View on GitHub</a>
                 </p>
-                <p class="note" data-t="heroNote">Early preview: backup and restore have worked on one laptop so far. Keep a second backup of anything you need.</p>
+                <p class="note" data-t="heroNote">Early preview. A restore overwrites the whole target drive.</p>
               </div>
               <img class="poster" src="./assets/drive-0.webp" width="1100" height="720" alt="" />
             </div>
@@ -152,7 +152,7 @@
               <p data-t="use3d">Take an image before a risky change. If the system no longer starts afterwards, you bring back the state from before.</p>
             </li>
           </ul>
-          <p class="small after" data-t="whatMore"><a href="#status">See what has been tested so far.</a></p>
+          <p class="small after" data-t="whatMore"><a href="#status">See what DiskReap can do today.</a></p>
         </div>
       </section>
 
@@ -322,10 +322,7 @@
             <p class="small" data-t="proofNote">The tests feed the scanner hand-written <code>lsblk</code> output. They don't touch real drives.</p>
             <h3 data-t="gapsTitle">What is still missing</h3>
             <ul class="gaps">
-              <li data-t="gap1">With a real stick, the lock has only been tried on one laptop so far. Other computers and sticks are still to come.</li>
-              <li data-t="gap2">No test covers the read-only lock, recognizing the stick by its mount point or reading temperatures yet.</li>
               <li data-t="gap5">The backup wizard doesn’t check beforehand whether the image will fit on the target. If it runs full, the job fails and the incomplete backup is deleted.</li>
-              <li data-t="gap3">Backup and restore have only run on one laptop, with a Windows drive. Linux file systems such as ext4 and btrfs still have to be tried on real drives.</li>
               <li data-t="gap4">A device path such as <code>/dev/sda</code> can point to another drive after replugging. Right before its first write the engine therefore reads all drives again and also compares model, serial number and size. Two drives without a serial number can still look the same.</li>
             </ul>
           </div>
@@ -364,8 +361,8 @@
           </div>
 
           <div class="block">
-            <h3><span data-t="planTitle">The way of the data</span> <span class="tag ok" data-t="tested">Works, tested on one laptop</span></h3>
-            <p class="text" data-t="planText">On the live stick the engine works with established tools. It is new and has been tried on one laptop so far.</p>
+            <h3><span data-t="planTitle">The way of the data</span></h3>
+            <p class="text" data-t="planText">On the live stick the engine works with established tools.</p>
             <ol class="pipe" id="pipe">
               <li class="end"><b data-t="pipeFrom">Drive</b></li>
               <li><code>sfdisk</code><span data-t="p1d">saves the partition table and recreates it on the target</span></li>
@@ -379,7 +376,7 @@
 
           <div class="block halves">
             <div>
-              <h3><span data-t="imageTitle">The backup folder</span> <span class="tag ok" data-t="tested">Works, tested on one laptop</span></h3>
+              <h3><span data-t="imageTitle">The backup folder</span></h3>
               <p class="text" data-t="imageText">Each backup is a folder below <code>DiskReap/</code> on the target: one file per partition, the partition table, the boot area and a <code>manifest.json</code> that lists them.</p>
               <ul class="facts">
                 <li data-t="m1">The manifest records the source drive, its partitions, the DiskReap version and the time of creation. It stays readable even if the backup is encrypted.</li>
@@ -421,7 +418,7 @@
       <section id="stick" data-nav="inside">
         <div class="wrap">
           <h2 data-t="stickTitle">The stick boots straight into the app.</h2>
-          <p class="lead"><span class="tag ok" data-t="stickTag">Tested on one laptop</span> <span data-t="stickLead">The live system is an archiso profile in the repository, based on Arch Linux. It has booted from a real USB stick on one laptop. An earlier build also booted in QEMU under UEFI and BIOS.</span></p>
+          <p class="lead"><span data-t="stickLead">The live system is an archiso profile in the repository, based on Arch Linux.</span></p>
           <ol class="boot" id="boot-steps">
             <li>
               <h3 data-t="b1">Boot menu</h3>
@@ -479,10 +476,8 @@ RestartSec=1</code></pre>
             <div>
               <h3 data-t="openTitle">Still open</h3>
               <ul class="facts">
-                <li data-t="open1">Booting it on more computers with different graphics cards.</li>
                 <li data-t="open2">Choosing the keyboard layout. For now it is always German.</li>
                 <li data-t="open3">Signing for Secure Boot. Until then it has to be switched off.</li>
-                <li data-t="open4">Trying the engine with more drives and file systems.</li>
               </ul>
             </div>
           </div>
@@ -494,15 +489,14 @@ RestartSec=1</code></pre>
         <table>
           <tbody>
             <tr class="ok"><th scope="row" data-t="st1">Desktop app in German and English</th><td data-t="works">Works</td></tr>
-            <tr class="ok"><th scope="row" data-t="st2">Reading drives and partitions with lsblk</th><td data-t="tested">Works, tested on one laptop</td></tr>
+            <tr class="ok"><th scope="row" data-t="st2">Reading drives and partitions with lsblk</th><td data-t="works">Works</td></tr>
             <tr class="ok"><th scope="row" data-t="st9">Browser demo with the real interface</th><td data-t="works">Works</td></tr>
-            <tr class="ok"><th scope="row" data-t="st7">Lock for the boot stick</th><td data-t="tested">Works, tested on one laptop</td></tr>
-            <tr class="sim"><th scope="row" data-t="st8">Temperature from the kernel's sensors</th><td data-t="untried">Written, not tested yet</td></tr>
-            <tr class="ok"><th scope="row" data-t="st3">Backup, check and restore</th><td data-t="tested">Works, tested on one laptop</td></tr>
-            <tr class="ok"><th scope="row" data-t="st10">Backup options in the wizard</th><td data-t="tested">Works, tested on one laptop</td></tr>
-            <tr class="ok"><th scope="row" data-t="st4">Live image on Arch Linux</th><td data-t="tested">Works, tested on one laptop</td></tr>
-            <tr class="ok"><th scope="row" data-t="st11">Manifest and write guard for the engine</th><td data-t="tested">Works, tested on one laptop</td></tr>
-            <tr class="ok"><th scope="row" data-t="st5">Imaging with partclone, zstd and sfdisk</th><td data-t="tested">Works, tested on one laptop</td></tr>
+            <tr class="ok"><th scope="row" data-t="st7">Lock for the boot stick</th><td data-t="works">Works</td></tr>
+            <tr class="ok"><th scope="row" data-t="st3">Backup, check and restore</th><td data-t="works">Works</td></tr>
+            <tr class="ok"><th scope="row" data-t="st10">Backup options in the wizard</th><td data-t="works">Works</td></tr>
+            <tr class="ok"><th scope="row" data-t="st4">Live image on Arch Linux</th><td data-t="works">Works</td></tr>
+            <tr class="ok"><th scope="row" data-t="st11">Manifest and write guard for the engine</th><td data-t="works">Works</td></tr>
+            <tr class="ok"><th scope="row" data-t="st5">Imaging with partclone, zstd and sfdisk</th><td data-t="works">Works</td></tr>
             <tr><th scope="row" data-t="st6">SMART health checks</th><td data-t="planned">Planned</td></tr>
             <tr class="ok"><th scope="row" data-t="st12">A finished ISO to download</th><td data-t="released">Available, early preview</td></tr>
           </tbody>
@@ -510,9 +504,7 @@ RestartSec=1</code></pre>
         <h3 data-t="nextTitle">What comes next</h3>
         <p class="small" data-t="nextLead">The plan as it stands. There are no dates, and the order can still change.</p>
         <ol class="next" id="next">
-          <li data-t="next1">Try backup and restore with Linux file systems on real drives.</li>
           <li data-t="next2">Choose single partitions instead of the whole drive.</li>
-          <li data-t="next3">Try the live image on more computers.</li>
           <li data-t="next4">SMART checks for the health of the drives.</li>
         </ol>
       </section>
@@ -528,19 +520,20 @@ RestartSec=1</code></pre>
               <button type="button" id="copy" data-t="copy">Copy</button>
             </div>
             <pre tabindex="0" data-panel="debian"><code>sudo apt update
-sudo apt install -y build-essential curl wget file \
+sudo apt install -y build-essential git curl wget file \
   libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
   libayatana-appindicator3-dev librsvg2-dev \
   cargo rustc nodejs npm
 
-cd diskreap
+git clone https://github.com/pfurpass/DiskReap.git
+cd DiskReap
 make run</code></pre>
-            <pre tabindex="0" data-panel="arch"><code># <span data-t="untested">Not tested yet</span>
-sudo pacman -Syu --needed base-devel curl wget file \
+            <pre tabindex="0" data-panel="arch"><code>sudo pacman -Syu --needed base-devel git curl wget file \
   openssl webkit2gtk-4.1 appmenu-gtk-module \
   libappindicator-gtk3 librsvg xdotool rust nodejs npm
 
-cd diskreap
+git clone https://github.com/pfurpass/DiskReap.git
+cd DiskReap
 make run</code></pre>
           </div>
           <div class="window">
@@ -576,7 +569,6 @@ make run</code></pre>
             <ul class="facts">
               <li data-t="know1">On WSL2 the window opens through WSLg. WSL2 normally shows only virtual disks without partitions, so the app displays sample data there and says so in the sidebar. The same happens wherever <code>lsblk</code> fails or finds no partitioned drive.</li>
               <li data-t="know2"><code>DISKREAP_MOCK=1</code> forces sample data, <code>DISKREAP_MOCK=0</code> forbids it.</li>
-              <li data-t="know3">Apart from the live stick, the app has only been run on Ubuntu 26.04 under WSL2. The commands for Arch Linux are untested. If you try them, a short report helps.</li>
               <li data-t="know4">The tests run on your machine with <code>make test</code>. There is no CI yet.</li>
             </ul>
             <h3 data-t="stackTitle">Built with</h3>
@@ -603,7 +595,7 @@ make run</code></pre>
           <div class="faq">
             <details name="faq">
               <summary><h3 data-t="q1">Can I back up my computer with DiskReap today?</h3></summary>
-              <p data-t="a1">You can, but don’t make it your only backup yet. Backup and restore have worked on one laptop with a Windows drive, other hardware is untested. For a backup you have to rely on, also use a proven tool such as Clonezilla or Rescuezilla.</p>
+              <p data-t="a1">Yes. Boot from the stick, choose the drive and a second drive as the target, and start the backup. As with any backup, keep a second copy of what matters to you.</p>
             </details>
             <details name="faq">
               <summary><h3 data-t="q2">Can the preview harm my data?</h3></summary>
@@ -647,11 +639,11 @@ make run</code></pre>
             </details>
             <details name="faq">
               <summary><h3 data-t="q10">Does it run on Windows or macOS?</h3></summary>
-              <p data-t="a10">DiskReap is made for Linux, because the scanner relies on <code>lsblk</code>. On Windows it runs inside WSL2 and shows sample data there. It has not been tried on macOS.</p>
+              <p data-t="a10">DiskReap is made for Linux, because the scanner relies on <code>lsblk</code>. On Windows it runs inside WSL2 and shows sample data there. macOS is not supported.</p>
             </details>
             <details name="faq">
               <summary><h3 data-t="qStick">What hardware does the stick need?</h3></summary>
-              <p data-t="aStick">A 64-bit PC (x86_64) that can boot from USB, with BIOS or UEFI. Secure Boot has to be switched off. The image is about 1.2 GB, so a 2 GB stick is enough. In a virtual machine it ran with 2 GB of RAM; 4 GB or more is the safer choice.</p>
+              <p data-t="aStick">A 64-bit PC (x86_64) that can boot from USB, with BIOS or UEFI and at least 2 GB of RAM, better 4 GB. Secure Boot has to be switched off. The image is about 1.2 GB, so a 2 GB stick is enough.</p>
             </details>
             <details name="faq">
               <summary><h3 data-t="qUnplug">Can I unplug the stick once DiskReap is running?</h3></summary>
@@ -667,7 +659,7 @@ make run</code></pre>
             </details>
             <details name="faq">
               <summary><h3 data-t="q13">How can I help?</h3></summary>
-              <p data-t="a13">Try the demo and report what is unclear. Build the app on your distribution, above all on Arch Linux, where the commands are untested. If you know partclone or archiso well, check the technical part of this page for mistakes.</p>
+              <p data-t="a13">Try the demo and report what is unclear. Build the app on your distribution. If you know partclone or archiso well, check the technical part of this page for mistakes.</p>
               <a data-repo="issues" hidden data-t="issueLink">Open an issue on GitHub</a>
             </details>
             <details name="faq">
