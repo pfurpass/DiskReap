@@ -54,7 +54,7 @@ export const german: Record<string, string> = {
     "Das ist die echte Oberfläche, sie läuft mit Beispieldaten in deinem Browser. Wähle ein Laufwerk, starte ein simuliertes Backup, wechsle die Sprache.",
   boot: "Vom Stick booten",
   bootHint: "Simulierter Start, etwa 4 Sekunden",
-  tryNote: "Der Eintrag im Bootmenü stammt aus dem ISO-Profil. Den Stick baust du selbst, einen fertigen Download gibt es noch nicht.",
+  tryNote: "Der Eintrag im Bootmenü stammt aus dem ISO-Profil. <a href=\"https://github.com/pfurpass/DiskReap/releases\">Das ISO für deinen eigenen Stick herunterladen.</a>",
   reboot: "Neu starten",
   fullscreen: "In eigenem Tab öffnen",
   openDemo: "Demo öffnen",
@@ -223,7 +223,7 @@ export const german: Record<string, string> = {
   simulated: "In der Demo simuliert",
   stickTag: "Auf einem Laptop getestet",
   planned: "Geplant",
-  notYet: "Noch nicht",
+  released: "Verfügbar, frühe Vorschau",
   nextTitle: "Was als Nächstes kommt",
   nextLead: "Der Plan nach heutigem Stand. Termine gibt es nicht, und die Reihenfolge kann sich noch ändern.",
   next1: "Backup und Restore mit Linux-Dateisystemen auf echten Laufwerken ausprobieren.",
@@ -234,7 +234,7 @@ export const german: Record<string, string> = {
   // Bauen
   buildTitle: "Selbst bauen",
   buildLead:
-    "Du brauchst Rust ab 1.92 und Node.js ab 22.12 oder eine neuere LTS-Version, unter Linux oder unter Windows mit WSL2. Fertige Pakete zum Herunterladen gibt es noch nicht.",
+    "Du brauchst Rust ab 1.92 und Node.js ab 22.12 oder eine neuere LTS-Version, unter Linux oder unter Windows mit WSL2. Zum Herunterladen gibt es bisher nur das ISO für den Live-Stick.",
   untested: "Noch nicht getestet",
   copy: "Kopieren",
   cmdTitle: "Befehle",

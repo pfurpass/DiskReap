@@ -5,7 +5,7 @@
 Bare-Metal-Backup und -Restore für Linux, direkt vom USB-Stick. Gebaut mit Tauri v2,
 Rust, React und Tailwind CSS.
 
-**[Projektseite mit Demo im Browser](https://pfurpass.github.io/DiskReap/)**
+**[Projektseite mit Demo im Browser](https://pfurpass.github.io/DiskReap/)** | **[ISO herunterladen](https://github.com/pfurpass/DiskReap/releases)**
 
 ![Drei DiskReap-Fenster räumlich hintereinander, vorne das Dashboard](.github/assets/hero-de.png)
 
@@ -47,7 +47,7 @@ Seitenleiste, die Startsprache folgt dem System.
 
 ## Vom USB-Stick benutzen
 
-1. Das ISO mit `make iso` bauen. Es liegt danach in `iso/out/`.
+1. Das ISO unter [Releases](https://github.com/pfurpass/DiskReap/releases) herunterladen oder mit `make iso` selbst bauen.
 2. Unverändert auf einen Stick ab 2 GB schreiben, mit balenaEtcher oder mit Rufus im
    **DD-Modus**. Der Stick wird dabei gelöscht.
 3. Secure Boot ausschalten und vom Stick booten. Er muss stecken bleiben.
@@ -72,7 +72,7 @@ hilft ein anderer Anschluss oder ein anderes Kabel.
 | Manifest und Schreibschutz für die Engine | Funktioniert, auf einem Laptop getestet |
 | Imaging mit partclone, zstd und sfdisk | Funktioniert, auf einem Laptop getestet |
 | SMART-Prüfung der Laufwerke | Geplant |
-| Ein fertiges ISO zum Herunterladen | Noch nicht |
+| Ein fertiges ISO zum Herunterladen | Verfügbar, frühe Vorschau |
 
 ## Einrichten
 
